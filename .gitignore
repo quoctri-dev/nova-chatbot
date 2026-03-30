@@ -1,0 +1,27 @@
+# Private/internal
+BUILD-GUIDE.md
+spec.md
+CONTINUITY.md
+*.internal.md
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# IDE + OS
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
+logs/
