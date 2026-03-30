@@ -355,6 +355,18 @@ window.isNovaChatLimited = function() {
 # ============================================================
 # INIT STATE
 # ============================================================
+def _model_label(model: str) -> str:
+    """Friendly display name for a model string."""
+    m = model.lower()
+    if "gemini" in m:
+        return "⚡ Gemini"
+    elif "claude" in m:
+        return "🟣 Claude"
+    elif "gpt" in m:
+        return "🟢 GPT"
+    return model
+
+
 def init_session():
     """Initialize session state."""
     if "config" not in st.session_state:
@@ -368,6 +380,16 @@ def init_session():
 
     if "msg_count" not in st.session_state:
         st.session_state.msg_count = 0
+
+    # Store available models for swap selector
+    if "available_models" not in st.session_state:
+        config = st.session_state.config
+        models = {}
+        if config.has_primary_key:
+            models[config.llm_model] = config.llm_api_key
+        if config.has_fallback_key:
+            models[config.fallback_model] = config.fallback_api_key
+        st.session_state.available_models = models
 
     if "validated" not in st.session_state:
         errors = validate_full_setup()
@@ -438,8 +460,35 @@ def main():
             "- 🛡️ Built-in security & content filtering\n"
             "- ⚡ Fast responses with smart caching"
         )
+        # --- Model Selector ---
         st.markdown("---")
-        st.caption(f"Model: `{config.llm_model}`")
+        models = st.session_state.available_models
+        if len(models) > 1:
+            st.markdown("#### AI Model")
+            model_keys = list(models.keys())
+            model_labels = [_model_label(m) for m in model_keys]
+            current_idx = (
+                model_keys.index(config.llm_model)
+                if config.llm_model in model_keys
+                else 0
+            )
+            selected_label = st.radio(
+                "Choose model",
+                model_labels,
+                index=current_idx,
+                horizontal=True,
+                label_visibility="collapsed",
+            )
+            selected_idx = model_labels.index(selected_label)
+            selected_model = model_keys[selected_idx]
+            # Apply swap
+            config.llm_model = selected_model
+            config.llm_api_key = models[selected_model]
+            st.caption(f"Active: `{selected_model}`")
+        else:
+            st.caption(f"Model: `{config.llm_model}`")
+
+        st.markdown("---")
         if st.button("🗑️ Clear Chat", use_container_width=True):
             st.session_state.conversation.clear()
             st.session_state.msg_count = 0
