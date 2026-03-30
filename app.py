@@ -201,6 +201,105 @@ a { color: #42d7f5; }
     border-radius: 4px;
     margin-top: 4px;
 }
+
+/* === Welcome section === */
+.welcome-section {
+    text-align: center;
+    padding: 48px 20px 32px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+.welcome-icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+}
+.welcome-section h2 {
+    font-family: 'Outfit', sans-serif !important;
+    font-size: 1.5rem !important;
+    font-weight: 600 !important;
+    color: #f0f0f0 !important;
+    margin: 0 0 8px;
+}
+.welcome-section .welcome-sub {
+    color: #888;
+    font-size: 0.95rem;
+    margin: 0 0 32px;
+    line-height: 1.5;
+}
+
+/* === Suggestion chips === */
+.suggestions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 520px;
+    margin: 0 auto;
+}
+.suggestion-chip {
+    background: rgba(18,18,26,0.7);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none !important;
+}
+.suggestion-chip:hover {
+    border-color: rgba(66,215,245,0.3);
+    background: rgba(66,215,245,0.06);
+    transform: translateY(-1px);
+}
+.suggestion-chip .chip-icon {
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+    display: block;
+}
+.suggestion-chip .chip-text {
+    color: #e0e0e0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    display: block;
+}
+
+/* === Capability pills === */
+.capabilities {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+.cap-pill {
+    background: rgba(66,215,245,0.06);
+    border: 1px solid rgba(66,215,245,0.12);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    color: #42d7f5;
+}
+
+/* === Suggestion buttons (Streamlit native) === */
+div[data-testid="stButton"] > button[kind="secondary"] {
+    background: rgba(18,18,26,0.7) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    border-radius: 12px !important;
+    padding: 14px 16px !important;
+    text-align: left !important;
+    color: #e0e0e0 !important;
+    font-size: 0.85rem !important;
+    font-family: 'Inter', sans-serif !important;
+    line-height: 1.4 !important;
+    min-height: 60px !important;
+    white-space: normal !important;
+    transition: all 0.2s ease !important;
+}
+div[data-testid="stButton"] > button[kind="secondary"]:hover {
+    border-color: rgba(66,215,245,0.3) !important;
+    background: rgba(66,215,245,0.06) !important;
+    color: #f0f0f0 !important;
+    transform: translateY(-1px);
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -301,7 +400,7 @@ def main():
     st.markdown("""
     <div class="nova-header">
         <h1>💬 NoVa ChatBot</h1>
-        <p>AI-powered assistant — provider-agnostic, self-healing</p>
+        <p>Your AI assistant — ask anything, get answers instantly</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -320,15 +419,24 @@ def main():
     with st.sidebar:
         st.markdown("### About")
         st.markdown(
-            "**NoVa ChatBot** is an AI assistant demo by "
-            "[NoVaSentio](https://novasentio.com)."
+            "**NoVa ChatBot** is an AI assistant built by "
+            "[NoVaSentio](https://novasentio.com) — "
+            "AI solutions for businesses."
         )
         st.markdown("---")
-        st.markdown("#### Features")
+        st.markdown("#### What I can do")
         st.markdown(
-            "- 🔄 Provider-agnostic (swap AI models)\n"
-            "- 🛡️ Self-healing (auto-retry & fallback)\n"
-            "- 🌙 Dark premium UI"
+            "- ✍️ Write emails, reports & content\n"
+            "- 🌐 Translate between languages\n"
+            "- 💡 Brainstorm ideas & strategies\n"
+            "- 🧠 Explain complex topics simply"
+        )
+        st.markdown("---")
+        st.markdown("#### Built with")
+        st.markdown(
+            "- 🔄 Multi-model AI (auto-switches if one fails)\n"
+            "- 🛡️ Built-in security & content filtering\n"
+            "- ⚡ Fast responses with smart caching"
         )
         st.markdown("---")
         st.caption(f"Model: `{config.llm_model}`")
@@ -337,8 +445,48 @@ def main():
             st.session_state.msg_count = 0
             st.rerun()
 
+    # --- Suggestion prompts ---
+    SUGGESTIONS = [
+        ("✍️", "Write a professional email to follow up with a client"),
+        ("💡", "What can AI automation do for my business?"),
+        ("🌐", "Translate this paragraph to Vietnamese"),
+        ("🧠", "Explain a complex topic in simple terms"),
+    ]
+
     # --- Chat History ---
     conversation: Conversation = st.session_state.conversation
+
+    # --- Welcome section (when chat is empty) ---
+    if len(conversation.messages) == 0:
+        st.markdown("""
+        <div class="welcome-section">
+            <div class="welcome-icon">👋</div>
+            <h2>How can I help you today?</h2>
+            <p class="welcome-sub">
+                I'm NoVa, an AI assistant by NoVaSentio.<br>
+                Ask me anything — from writing & translation to brainstorming & research.
+            </p>
+            <div class="capabilities">
+                <span class="cap-pill">Writing</span>
+                <span class="cap-pill">Translation</span>
+                <span class="cap-pill">Research</span>
+                <span class="cap-pill">Brainstorming</span>
+                <span class="cap-pill">AI Consulting</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        # Suggestion chips as Streamlit buttons
+        cols = st.columns(2)
+        for i, (icon, text) in enumerate(SUGGESTIONS):
+            with cols[i % 2]:
+                if st.button(
+                    f"{icon}  {text}",
+                    key=f"suggest_{i}",
+                    use_container_width=True,
+                ):
+                    st.session_state.pending_prompt = text
+                    st.rerun()
 
     for msg in conversation.messages:
         with st.chat_message(msg.role):
@@ -361,7 +509,17 @@ def main():
         st.stop()
 
     # --- Chat Input ---
-    if prompt := st.chat_input("Ask NoVa anything..."):
+    # Handle suggestion chip click
+    prompt = None
+    if "pending_prompt" in st.session_state:
+        prompt = st.session_state.pending_prompt
+        del st.session_state.pending_prompt
+
+    # Regular chat input (overrides pending if both exist)
+    if user_input := st.chat_input("Ask NoVa anything..."):
+        prompt = user_input
+
+    if prompt:
         # Rate limit check
         allowed, wait_sec = check_rate_limit()
         if not allowed:
